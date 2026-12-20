@@ -48,9 +48,12 @@ jobs:
           mkdir -p debs
           gh release list -R Anyway-Audio/anyway-route --limit 200 --json tagName,isDraft \
             --jq '.[] | select(.isDraft | not) | .tagName' | while read -r tag; do
+            # Only a release with no .deb is skipped; a failed download fails the run, so a
+            # repository missing a version is never published.
+            gh release view "$tag" -R Anyway-Audio/anyway-route --json assets --jq '.assets[].name' >assets.txt
+            grep -q '\.deb$' assets.txt || continue
             dir="rel/$tag"; mkdir -p "$dir"
-            gh release download "$tag" -R Anyway-Audio/anyway-route -D "$dir" -p '*.deb' -p SHA256SUMS 2>/dev/null || true
-            ls "$dir"/*.deb >/dev/null 2>&1 || continue
+            gh release download "$tag" -R Anyway-Audio/anyway-route -D "$dir" -p '*.deb' -p SHA256SUMS
             [ -f "$dir/SHA256SUMS" ] || { echo "::error::$tag has packages but no SHA256SUMS"; exit 1; }
             (cd "$dir" && for f in *.deb; do grep -E "  \*?$f\$" SHA256SUMS | sha256sum -c; done)
             cp "$dir"/*.deb debs/
@@ -58,15 +61,20 @@ jobs:
           ls -l debs
           (cd debs && sha256sum -- *.deb 2>/dev/null | LC_ALL=C sort -k2) >packages.txt || true
           cat packages.txt
-      - name: Make and sign the repository
+      - name: Make the repository (no key in reach)
         id: make
         env:
-          APT_SIGNING_KEY: ${{ secrets.APT_SIGNING_KEY }}
+          # Whether the secret is set, not the secret: make-repo.sh comes from another repository.
+          HAS_KEY: ${{ secrets.APT_SIGNING_KEY != '' }}
           EVENT: ${{ github.event_name }}
         run: |
           set -euo pipefail
-          if [ -z "$APT_SIGNING_KEY" ]; then
+          if [ "$HAS_KEY" != true ]; then
             echo "::notice::no APT_SIGNING_KEY secret yet: nothing is published (anyway-route docs/packaging/apt.md)"
+            echo "publish=false" >>"$GITHUB_OUTPUT"; exit 0
+          fi
+          if ! [ -f anyway-archive-keyring.asc ]; then
+            echo "::notice::no anyway-archive-keyring.asc committed yet: nothing is published (anyway-route docs/packaging/apt.md)"
             echo "publish=false" >>"$GITHUB_OUTPUT"; exit 0
           fi
           if ! [ -s packages.txt ]; then
@@ -79,18 +87,27 @@ jobs:
             echo "publish=false" >>"$GITHUB_OUTPUT"; exit 0
           fi
           sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends apt-utils >/dev/null
+          # Made unsigned: anyway-route's script runs with no key in reach.
+          sh anyway-route/packaging/debian/make-repo.sh debs site -
+          echo "publish=true" >>"$GITHUB_OUTPUT"
+      - name: Sign the repository (gpg only)
+        if: steps.make.outputs.publish == 'true'
+        env:
+          APT_SIGNING_KEY: ${{ secrets.APT_SIGNING_KEY }}
+        run: |
+          set -euo pipefail
           export GNUPGHOME=$(mktemp -d)
           printf '%s\n' "$APT_SIGNING_KEY" | gpg --batch --import
           key=$(gpg --list-secret-keys --with-colons | awk -F: '/^fpr/ { print $10; exit }')
           want=$(gpg --batch --with-colons --import-options show-only --import anyway-archive-keyring.asc | awk -F: '/^fpr/ { print $10; exit }')
           [ "$key" = "$want" ] || { echo "::error::the secret's key ($key) is not anyway-archive-keyring.asc's ($want)"; exit 1; }
-          sh anyway-route/packaging/debian/make-repo.sh debs site "$key"
+          gpg --batch --yes --local-user "$key" --clearsign -o site/dists/stable/InRelease site/dists/stable/Release
+          gpg --batch --yes --local-user "$key" --armor --detach-sign -o site/dists/stable/Release.gpg site/dists/stable/Release
           rm -rf "$GNUPGHOME"
           # The key users trust is the committed one, byte for byte.
           cp anyway-archive-keyring.asc site/anyway-archive-keyring.asc
           gpg --dearmor <anyway-archive-keyring.asc >site/anyway-archive-keyring.gpg
           cp index.html packages.txt site/
-          echo "publish=true" >>"$GITHUB_OUTPUT"
       - if: steps.make.outputs.publish == 'true'
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
