@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<!-- Copyright (C) 2026 Chase Fiore -->
+<html lang="en">
+<head><meta charset="utf-8"><title>Anyway Audio apt repository</title>
+<meta name="viewport" content="width=device-width, initial-scale=1"></head>
+<body style="font-family: system-ui, sans-serif; max-width: 46rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.5">
+<h1>Anyway Audio apt repository</h1>
+<p>Anyway Route for Debian 12 and later, Ubuntu 22.04 and later, and Raspberry Pi OS 64-bit (amd64, arm64).</p>
+<pre>sudo install -d -m 0755 /etc/apt/keyrings
+curl -fsSL https://anyway-audio.github.io/apt/anyway-archive-keyring.gpg | sudo tee /etc/apt/keyrings/anyway-archive-keyring.gpg &gt;/dev/null
+printf 'Types: deb\nURIs: https://anyway-audio.github.io/apt\nSuites: stable\nComponents: main\nSigned-By: /etc/apt/keyrings/anyway-archive-keyring.gpg\n' | sudo tee /etc/apt/sources.list.d/anyway.sources
+sudo apt update
+sudo apt install anyway-route</pre>
+<p>Then <a href="https://github.com/Anyway-Audio/anyway-route/blob/main/docs/getting-started/README.md">Getting started</a>. The key: <a href="anyway-archive-keyring.asc">anyway-archive-keyring.asc</a>. Made by <a href="https://github.com/Anyway-Audio/apt">Anyway-Audio/apt</a>.</p>
+</body>
+</html>
