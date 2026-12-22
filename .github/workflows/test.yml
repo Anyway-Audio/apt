@@ -1,9 +1,10 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026 Chase Fiore
 
-# Tests verify-release.sh, which decides what publish.yml may sign: with a stand-in gh, and
-# for real against Anyway Route's v0.1.0-beta.3, a release made before attestations (its
-# packages pass only because they are pinned; without the pin list they are refused).
+# Tests what publish.yml signs with: verify-release.sh, which decides what may be signed (with
+# a stand-in gh, and for real against Anyway Route's v0.1.0-beta.3, a release made before
+# attestations: its packages pass only because they are pinned, and without the pin list they
+# are refused), and make-repo.sh, which makes the index.
 name: Test
 
 on:
@@ -43,3 +44,16 @@ jobs:
           grep -q "has no build attestation that passes" refusal.txt ||
             { echo "::error::refused, but not for want of an attestation"; exit 1; }
           echo "refused, as it must be"
+      # make-repo.sh, which the signing job runs: the unsigned repository from these packages.
+      - name: make-repo.sh makes the repository from them
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends apt-utils >/dev/null
+          sh make-repo.sh rel site -
+          for a in amd64 arm64; do
+            [ "$(grep -c '^Package: ' "site/dists/stable/main/binary-$a/Packages")" = 2 ] || { echo "::error::$a: not two packages"; exit 1; }
+            zcat "site/dists/stable/main/binary-$a/Packages.gz" | cmp - "site/dists/stable/main/binary-$a/Packages"
+          done
+          grep -q '^Suite: stable$' site/dists/stable/Release
+          # Every package the index names is in the pool, with the SHA-256 it says.
+          awk '/^Filename: /{f=$2} /^SHA256: /{print $2 "  site/" f}' site/dists/stable/main/binary-*/Packages | sha256sum -c
