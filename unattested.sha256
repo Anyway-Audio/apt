@@ -1,0 +1,33 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Chase Fiore
+#
+# The .deb files of the Anyway Route releases made before Anyway Route's release workflow made
+# build attestations (0.1.0-alpha.3 to 0.1.0-beta.3), by SHA-256, as they were in the releases
+# and in this repository's signed packages.txt on 2026-12-22. verify-release.sh passes a file
+# with one of these SHA-256 without an attestation, and no other. Nothing is ever added here:
+# every later release is attested. A line is: SHA-256, two spaces, the file's name in its
+# release (the name is for the reader; only the SHA-256 is compared).
+8cba40a5dd32bc1949121d56cc9c7f4db12c2eb45ae1a28ee4c9dc0cf233013f  anyway-route-0.1.0-alpha.3-aarch64-unknown-linux-gnu.deb
+904a42d0e02bf46a07a2aeebaa09a41a554fa41beb2d66fb8fe711e9e0b12967  anyway-route-0.1.0-alpha.3-x86_64-unknown-linux-gnu.deb
+83d997d7653e5b0b845b5bd65a076eb5ccd9607ab56cb0523a08a5b0814cba54  anyway-route-0.1.0-alpha.4-aarch64-unknown-linux-gnu.deb
+27709c56195e53f34b3f1fb148538971b20993f8b8a7fda8ee433fef4de1f8f5  anyway-route-0.1.0-alpha.4-x86_64-unknown-linux-gnu.deb
+a81e49b457789303f8c79dde030d313325e4e58c91efe62a2c9f9f11579dae85  anyway-route-0.1.0-alpha.5-aarch64-unknown-linux-gnu.deb
+5c699b97512532ce0727bcebb50bd7bfc04f911e140f4202867beab098af7f12  anyway-route-0.1.0-alpha.5-x86_64-unknown-linux-gnu.deb
+3057e56ad18acf3d102f1af43c9c5080faa2aab6383073ebf1e175776c062058  anyway-route-0.1.0-alpha.6-aarch64-unknown-linux-gnu.deb
+f8cda418e21319331a57d2234ce441f96efe9232ca9918be2364738f889b9335  anyway-route-0.1.0-alpha.6-x86_64-unknown-linux-gnu.deb
+ab006629dfe98ea46ae4805126b5497b7f442058c834f714ccd88635e09f2fcf  anyway-route-0.1.0-beta.1-aarch64-unknown-linux-gnu.deb
+c341e210ef0ea80f342ef19fb9ab7f3f5575d66c7601af3132305de3153a539c  anyway-route-0.1.0-beta.1-x86_64-unknown-linux-gnu.deb
+729f1c2e5e5058fbaa636107ce9e67719b0c2017371cc996335d9a4b1f028495  anyway-route-0.1.0-beta.2-aarch64-unknown-linux-gnu.deb
+a266cbdd02597691758866c80d4773c8963c19a1fc798f008143d8c7963b65c8  anyway-route-0.1.0-beta.2-x86_64-unknown-linux-gnu.deb
+15291199a3e83bed517a689ad6b25588b268bb3b6e1b33fbd588b5baf0a271b2  anyway-route-0.1.0-beta.3-aarch64-unknown-linux-gnu.deb
+c10e239a8ee5dcc29938f1e3fb1f54345c4257d0702906e18ad33117ff648e8c  anyway-route-0.1.0-beta.3-x86_64-unknown-linux-gnu.deb
+eb93a5082f6e2b79c38a10b4ac0f10af8f14436cb7c50e35d9b6a576684813c9  anyway-route-desktop-0.1.0-alpha.5-aarch64-unknown-linux-gnu.deb
+60d72a5212536ecf9610a0c9b11b355bc7a50863658d70598e27cc3346ac7fac  anyway-route-desktop-0.1.0-alpha.5-x86_64-unknown-linux-gnu.deb
+1a11e8e979448ea11ebd01ac9eeda9e2ad1660b8349e634dead85d53a1258b79  anyway-route-desktop-0.1.0-alpha.6-aarch64-unknown-linux-gnu.deb
+3abeea24f465f401ab60459adb3143814d259dcae0b18f19f98d635ef038a8e2  anyway-route-desktop-0.1.0-alpha.6-x86_64-unknown-linux-gnu.deb
+1562bbb1406ea69894613593f6758359a022c4ae99f3d5c083e0ac1aeffa521c  anyway-route-desktop-0.1.0-beta.1-aarch64-unknown-linux-gnu.deb
+950499d5fcf229e49b52edeef3b795a76d4db86c9b547b00aeb71c9660a2393a  anyway-route-desktop-0.1.0-beta.1-x86_64-unknown-linux-gnu.deb
+1a80a8aefa96e9bf486d5a43017472fa4dd3aa0993a850814c6642499eb31f58  anyway-route-desktop-0.1.0-beta.2-aarch64-unknown-linux-gnu.deb
+6c38efed5e243c5b48d79114da2ac78c5a273fe31e89843049a0cd3900b2f5d3  anyway-route-desktop-0.1.0-beta.2-x86_64-unknown-linux-gnu.deb
+0490a74c8a95d467ab351d0c8483ff5cdf9645db1134f4b1d19680fe99095830  anyway-route-desktop-0.1.0-beta.3-aarch64-unknown-linux-gnu.deb
+37d541c5650dc79308ab06b3cf8cdeae7922a49b32089dc1e8b2e0b7f0d31c77  anyway-route-desktop-0.1.0-beta.3-x86_64-unknown-linux-gnu.deb
